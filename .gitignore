@@ -11,3 +11,12 @@
 /docs/
 
 docker-image.tar
+.tools/
+.venv/
+node_modules/
+__pycache__/
+dist/
+.env
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

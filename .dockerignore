@@ -10,3 +10,13 @@
 /target/
 
 docker-image.tar
+.tools/
+.venv/
+node_modules/
+__pycache__/
+dist/
+.git
+.env
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
