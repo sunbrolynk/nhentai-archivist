@@ -1,5 +1,10 @@
 # nhentai_archivist
 
+> **This fork is being rewritten in Python.** The Rust version this README describes is kept under the [`rust-reference`](../../tree/rust-reference) tag. The Python version can fetch gallery metadata into the same database today (`python -m app.cli metadata --ids …`); image downloads, the library and Docker are on their way. I'll replace this README once they work.
+
+## 🤖 AI Disclosure
+I have used Claude (and only Claude) to speed up the development of this project.
+
 > [!IMPORTANT]
 > If you have any questions, please **consult the readme first**.
 >

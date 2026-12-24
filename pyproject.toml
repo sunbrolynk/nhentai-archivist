@@ -1,0 +1,36 @@
+[project]
+name = "nhentai-archivist"
+version = "0.1.0"
+requires-python = ">=3.12"
+# Dependencies live in requirements*.in, locked with hashes in requirements*.txt.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "PLW1510", "TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"httpx".msg = "all outbound HTTP goes through app.services.nhentai.client"
+"sqlite3".msg = "raw SQLite stays in app.db"
+
+[tool.ruff.lint.per-file-ignores]
+"app/services/nhentai/client.py" = ["TID251"]
+"app/db/session.py" = ["TID251"]
+"app/db/adopt.py" = ["TID251"]
+"tests/**" = ["TID251"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# app/ is not installed into the venv, so tests import it from the repo root.
+pythonpath = ["."]
+markers = ["network: talks to the live nhentai API; never part of the gate"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]
