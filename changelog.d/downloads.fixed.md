@@ -1,0 +1,3 @@
+- **No more empty or half-downloaded pages.** A new page is checked for its full size and a real image header before it is used. A page left by an earlier run is reused only if it has a real image header and a complete ending; otherwise it is downloaded again. A gallery with a missing page fails without writing a cbz.
+- **`CIRCUMVENT_LOAD_BALANCER` works.** It used to fail every page with "status code 200 OK".
+- **A finished cbz is never overwritten**, and only the files the app wrote are cleaned up afterwards.

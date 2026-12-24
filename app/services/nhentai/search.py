@@ -5,8 +5,10 @@ import logging
 from typing import NamedTuple
 
 # Internal
+from app.core.logging import log_failure
+from app.core.validation import is_int_in
 from app.services.nhentai.client import ApiResponseError, Endpoint, NhentaiClient, NhentaiError
-from app.services.nhentai.validation import MAX_ID, is_gallery_id, is_int_in
+from app.services.nhentai.validation import MAX_ID, is_gallery_id
 
 log = logging.getLogger(__name__)
 
@@ -51,9 +53,7 @@ def search_ids(client: NhentaiClient, terms: list[str]) -> SearchResult:
     try:
         found, pages, truncated = _collect(client, query)
     except NhentaiError as error:
-        log.error(
-            "search failed query=%r error_type=%s error=%s", query, type(error).__name__, error
-        )
+        log_failure(log, "search failed", error, query=repr(query))
         raise
     if not found:
         log.warning(

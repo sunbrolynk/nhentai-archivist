@@ -16,10 +16,12 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import SQLAlchemyError
 
 # Internal
+from app.core.logging import log_failure
 from app.core.text import encodes_as_utf8
+from app.core.validation import is_int_in
 from app.db.models import Hentai, HentaiTag, Tag
 from app.services.nhentai.client import Endpoint, NhentaiClient, NhentaiError
-from app.services.nhentai.validation import is_gallery_id, is_int_in, parse_gallery_id
+from app.services.nhentai.validation import is_gallery_id, parse_gallery_id
 
 log = logging.getLogger(__name__)
 
@@ -195,9 +197,7 @@ def fetch_gallery(client: NhentaiClient, engine: Engine, gallery_id: int) -> boo
                 f"gallery {gallery_id} could not be written: {type(error).__name__}"
             ) from error
     except (NhentaiError, StoreError) as error:
-        log.error(
-            "gallery failed id=%d error_type=%s error=%s", gallery_id, type(error).__name__, error
-        )
+        log_failure(log, "gallery failed", error, id=gallery_id)
         raise
     log.info(
         "gallery saved id=%d pages=%d tags=%d",

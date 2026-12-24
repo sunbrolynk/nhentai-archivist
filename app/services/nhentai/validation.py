@@ -3,13 +3,11 @@
 # Standard library
 from typing import TypeGuard
 
+# Internal
+from app.core.validation import is_int_in
+
 MAX_ID = 2**31 - 1
 MAX_DIGITS = len(str(MAX_ID))
-
-
-def is_int_in(value: object, low: int, high: int) -> TypeGuard[int]:
-    """True for a real int (not a bool) between low and high inclusive."""
-    return isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
 
 
 def is_gallery_id(value: object) -> TypeGuard[int]:

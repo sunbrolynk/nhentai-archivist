@@ -18,6 +18,7 @@ from alembic.config import Config
 from sqlalchemy import Connection, Engine
 
 # Internal
+from app.core.logging import log_failure
 from app.db.rust_schema import (
     SQLX_CHECKSUM,
     SQLX_DESCRIPTION,
@@ -108,12 +109,7 @@ def prepare_database(path: Path) -> Engine:
         state = inspect_database(path)
         path.parent.mkdir(parents=True, exist_ok=True)
     except (DatabaseError, OSError) as error:
-        log.error(
-            "database prepare failed path=%s error_type=%s error=%s",
-            path,
-            type(error).__name__,
-            error,
-        )
+        log_failure(log, "database prepare failed", error, path=path)
         if isinstance(error, DatabaseError):
             raise
         raise DatabaseError(f"{path} could not be prepared: {error}") from error
@@ -126,13 +122,7 @@ def prepare_database(path: Path) -> Engine:
             command.upgrade(config, "head")
     except Exception as error:
         engine.dispose()
-        log.error(
-            "database prepare failed path=%s state=%s error_type=%s error=%s",
-            path,
-            state,
-            type(error).__name__,
-            error,
-        )
+        log_failure(log, "database prepare failed", error, path=path, state=state)
         raise DatabaseError(f"{path} could not be prepared: {error}") from error
     log.info("database prepare done path=%s state=%s", path, state)
     return engine

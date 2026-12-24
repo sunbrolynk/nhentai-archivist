@@ -292,3 +292,40 @@ def test_an_unknown_home_user_names_the_key_not_the_user(config_file: Path) -> N
     assert str(caught.value) == "DATABASE_PATH could not be resolved: RuntimeError"
     assert "nosuchuser" not in str(caught.value)
     assert_hides_its_source(caught.value)
+
+
+@pytest.mark.parametrize("toml_value", ["0", "17", "-1", "true", "false", "4.0", '"5"'])
+def test_download_workers_outside_1_to_16_is_rejected_with_the_range(
+    toml_value: str, config_file: Path
+) -> None:
+    write(config_file, f"DOWNLOAD_WORKERS = {toml_value}\n")
+    with pytest.raises(ConfigError, match="^DOWNLOAD_WORKERS must be a whole number from 1 to 16$"):
+        load_settings({}, config_file)
+
+
+@pytest.mark.parametrize("value", ["1", "16"])
+def test_download_workers_from_1_to_16_is_accepted_from_env_and_file(
+    value: str, config_file: Path
+) -> None:
+    assert load_settings({"DOWNLOAD_WORKERS": value}, config_file).download_workers == int(value)
+    write(config_file, f"DOWNLOAD_WORKERS = {value}\n")
+    assert load_settings({}, config_file).download_workers == int(value)
+    with pytest.raises(ConfigError, match="from 1 to 16"):
+        load_settings({"DOWNLOAD_WORKERS": "0"}, config_file)
+
+
+@pytest.mark.parametrize("toml_value", ["-1", "true", "1.5", '"3"'])
+def test_counts_below_0_or_not_whole_numbers_are_rejected_with_the_exact_message(
+    toml_value: str, config_file: Path
+) -> None:
+    write(config_file, f"LIBRARY_SPLIT = {toml_value}\n")
+    with pytest.raises(ConfigError, match="^LIBRARY_SPLIT must be a whole number of 0 or more$"):
+        load_settings({}, config_file)
+
+
+@pytest.mark.parametrize("value", [0, 9223372036854775807])
+def test_counts_from_0_up_to_the_largest_toml_integer_are_accepted(
+    value: int, config_file: Path
+) -> None:
+    write(config_file, f"LIBRARY_SPLIT = {value}\n")
+    assert load_settings({}, config_file).library_split == value

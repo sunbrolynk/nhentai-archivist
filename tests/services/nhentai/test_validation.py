@@ -2,11 +2,11 @@
 import pytest
 
 # Internal
+from app.core.validation import is_int_in
 from app.services.nhentai.validation import (
     MAX_DIGITS,
     MAX_ID,
     is_gallery_id,
-    is_int_in,
     parse_decimal,
     parse_gallery_id,
 )
