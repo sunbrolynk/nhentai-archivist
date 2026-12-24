@@ -62,12 +62,23 @@ class CheckChangelogTests(unittest.TestCase):
         self.assertMissing(self.check(), sha)
 
     def test_every_product_path_needs_an_entry(self):
-        for path in ("frontend/src/a.tsx", "migrations/v1.py", "packaging/x.spec",
-                     "src/main.rs", "Dockerfile", "docker-compose.yml", "Cargo.toml"):
+        for path in ("app/x.py", "frontend/src/a.tsx", "migrations/x.py", "packaging/x.spec",
+                     "alembic.ini", "pyproject.toml", "requirements.in", "requirements.txt",
+                     "requirements-dev.in", "requirements-tooling.txt", "Dockerfile",
+                     "docker-compose.yml"):
             with self.subTest(path=path):
                 self.repo.git("reset", "-q", "--hard", "main")
                 sha = self.repo.commit("change", {path: "1\n"})
                 self.assertMissing(self.check(), sha)
+
+    def test_the_removed_rust_paths_are_no_longer_product_code(self):
+        for path in ("src/main.rs", "Cargo.toml", "Cargo.lock", "requirements.md"):
+            with self.subTest(path=path):
+                self.repo.git("reset", "-q", "--hard", "main")
+                self.repo.commit("change", {path: "1\n"})
+                done = self.check()
+                self.assertPasses(done)
+                self.assertIn("no product code changed", done.stdout)
 
     def test_non_product_commit_needs_nothing(self):
         self.repo.commit("docs", {"docs.md": "x\n", "tests/test_a.py": "x\n"})

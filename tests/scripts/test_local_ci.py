@@ -17,6 +17,31 @@ case "$1 ${2:-}" in
     "image inspect") echo sha256:fake ;;
 esac
 """
+# python3.12 stand-in: `-m venv` builds a venv of logging fakes, anything else is real python3.
+FAKE_PYTHON312 = """#!/usr/bin/env bash
+if [[ "$1 $2" == "-m venv" ]]; then
+    venv="${@: -1}"
+    rm -rf "$venv" && mkdir -p "$venv" && cp -r "$FAKE_VENV_TEMPLATE" "$venv/bin"
+    exit 0
+fi
+exec python3 "$@"
+"""
+FAKE_VENV_BIN = {
+    "python": """#!/usr/bin/env bash
+if [[ "$1 $2" == "-m pip" ]]; then echo "pip $*" >> "$FAKE_TOOL_LOG"; exit 0; fi
+exec python3 "$@"
+""",
+    "pip-audit": """#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+with open(os.environ["FAKE_TOOL_LOG"], "a") as log:
+    log.write("pip-audit -r " + args[args.index("-r") + 1] + "\\n")
+json.dump({"dependencies": []}, open(args[args.index("-o") + 1], "w"))
+""",
+    "alembic": "#!/usr/bin/env bash\necho '0001 (head)'\n",
+    **{tool: f'#!/usr/bin/env bash\necho "{tool} $*" >> "$FAKE_TOOL_LOG"\n'
+       for tool in ("ruff", "mypy", "bandit", "pytest")},
+}
 
 
 class LocalCiTests(unittest.TestCase):
@@ -156,18 +181,54 @@ class LocalCiTests(unittest.TestCase):
         self.assertIn("docker image rm nha-local-ci:", self.tool_calls())
 
     def test_unwired_project_files_fail_the_gate_instead_of_passing_unchecked(self):
-        for path, kind in (("pyproject.toml", "python"), ("frontend/package.json", "frontend")):
-            with self.subTest(path=path):
-                self.repo.git("reset", "-q", "--hard", "main")
-                self.repo.commit("docs", {"docs.md": f"{path}\n"})
-                self.assertIn(f"{kind}: n/a", self.ci().stdout)
-                self.repo.commit(f"add {path}\n\nChangelog: none", {path: "{}\n"})
-                done = self.ci()
-                self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
-                self.assertIn(f"local-ci: {path} exists but the {kind} checks are not part "
-                              "of this script", done.stderr)
-                self.assertNotIn("ALL LOCAL CI GREEN", done.stdout)
-                self.assertNotIn(self.repo.head(), " ".join(p.name for p in self.receipt_files()))
+        self.assertIn("frontend: n/a", self.ci().stdout)
+        self.repo.commit("add frontend\n\nChangelog: none", {"frontend/package.json": "{}\n"})
+        done = self.ci()
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("local-ci: frontend/package.json exists but the frontend checks are not "
+                      "part of this script", done.stderr)
+        self.assertNotIn("ALL LOCAL CI GREEN", done.stdout)
+        self.assertNotIn(self.repo.head(), " ".join(p.name for p in self.receipt_files()))
+
+    def test_pyproject_without_any_requirements_in_stops_before_installing(self):
+        self.assertIn("python: n/a", self.ci().stdout)
+        # Whatever python3 runs this suite stands in for python3.12, so the step never skips.
+        write_executable(self.bin / "python3.12", '#!/usr/bin/env bash\nexec python3 "$@"\n')
+        self.repo.commit("add pyproject\n\nChangelog: none", {
+            ".gitignore": ".venv/\n", "pyproject.toml": "[project]\nname = \"x\"\n",
+        })
+        done = self.ci()
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("== python: venv from the hash-pinned locks ==", done.stdout)
+        self.assertIn("no requirements*.in found", done.stderr)
+        self.assertNotIn("Could not open requirements file", done.stderr)
+        self.assertNotIn("== python: lock sync ==", done.stdout)
+        self.assertNotIn("ALL LOCAL CI GREEN", done.stdout)
+        self.assertNotIn(self.repo.head(), " ".join(p.name for p in self.receipt_files()))
+
+    def test_the_gate_installs_and_audits_exactly_the_locks_the_sync_check_lists(self):
+        template = self.repo.tmp / "venv-bin"
+        for name, text in FAKE_VENV_BIN.items():
+            write_executable(template / name, text)
+        write_executable(self.bin / "python3.12", FAKE_PYTHON312)
+        files = {".gitignore": ".venv/\n", "pyproject.toml": "[project]\nname = \"x\"\n",
+                 "alembic.ini": "[alembic]\n"}
+        for stem, package in (("requirements", "httpx"), ("requirements-dev", "pytest"),
+                              ("requirements-tooling", "ruff"), ("requirements-x", "extra-pkg")):
+            files[f"{stem}.in"] = f"{package}==1.0\n"
+            files[f"{stem}.txt"] = f"{package}==1.0 \\\n    --hash=sha256:{'a' * 64}\n"
+        self.repo.commit("python\n\nChangelog: none", files)
+        done = self.ci(FAKE_VENV_TEMPLATE=str(template))
+        self.assertGreen(done)
+        locks = ["requirements-dev.txt", "requirements-tooling.txt", "requirements-x.txt",
+                 "requirements.txt"]
+        calls = self.tool_calls().splitlines()
+        (pip,) = [line for line in calls if line.startswith("pip ")]
+        self.assertTrue(pip.endswith(" ".join(f"-r {lock}" for lock in locks)), pip)
+        self.assertIn("--require-hashes", pip)
+        audited = [line.split(" -r ")[1] for line in calls if line.startswith("pip-audit ")]
+        self.assertEqual(audited, locks)
+        self.assertIn("4 lock(s) in step", done.stdout)
 
     def _commit_script_test(self, body: str):
         self.repo.commit("script test", {

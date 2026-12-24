@@ -1,0 +1,1 @@
+- **`downloadme.txt` and `dontdownloadme.txt` saved by Windows Notepad.** A file saved as UTF-8 with a BOM no longer loses its first id, so the first gallery in a blacklist is respected.

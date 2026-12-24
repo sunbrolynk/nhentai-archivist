@@ -1,0 +1,292 @@
+{
+ "id": 500000,
+ "media_id": "2850999",
+ "title": {
+  "english": "(C102) [Clochette (Sakura Yuki)] Konpou Shoujo Yuuka - Packaging Girl Series -  Yuuka (Blue Archive)",
+  "japanese": "(C102) [Clochette (咲良ゆき)] 梱包少女ユウカ (ブルーアーカイブ)",
+  "pretty": "Konpou Shoujo Yuuka - Packaging Girl Series -  Yuuka"
+ },
+ "cover": {
+  "path": "galleries/2850999/cover.jpg",
+  "width": 350,
+  "height": 494
+ },
+ "thumbnail": {
+  "path": "galleries/2850999/thumb.jpg",
+  "width": 250,
+  "height": 353
+ },
+ "scanlator": "",
+ "upload_date": 1709892388,
+ "tags": [
+  {
+   "id": 33172,
+   "type": "category",
+   "name": "doujinshi",
+   "slug": "doujinshi",
+   "url": "/category/doujinshi/",
+   "count": 535534,
+   "description": "Self published works by an individual or group of creators."
+  },
+  {
+   "id": 6346,
+   "type": "language",
+   "name": "japanese",
+   "slug": "japanese",
+   "url": "/language/japanese/",
+   "count": 356761,
+   "description": "A work made in or translated to Japanese."
+  },
+  {
+   "id": 13720,
+   "type": "tag",
+   "name": "nakadashi",
+   "slug": "nakadashi",
+   "url": "/tag/nakadashi/",
+   "count": 133107,
+   "description": "The act of ejaculating inside a partner."
+  },
+  {
+   "id": 85295,
+   "type": "tag",
+   "name": "twintails",
+   "slug": "twintails",
+   "url": "/tag/twintails/",
+   "count": 40714
+  },
+  {
+   "id": 128408,
+   "type": "parody",
+   "name": "blue archive",
+   "slug": "blue-archive",
+   "url": "/parody/blue-archive/",
+   "count": 16398,
+   "description": "The characters, storyline etc. are related to the smartphone video game Blue Archive made by Nexon."
+  },
+  {
+   "id": 148500,
+   "type": "tag",
+   "name": "halo",
+   "slug": "halo",
+   "url": "/tag/halo/",
+   "count": 12463
+  },
+  {
+   "id": 23965,
+   "type": "tag",
+   "name": "chloroform",
+   "slug": "chloroform",
+   "url": "/tag/chloroform/",
+   "count": 2894
+  },
+  {
+   "id": 28869,
+   "type": "tag",
+   "name": "stuck in wall",
+   "slug": "stuck-in-wall",
+   "url": "/tag/stuck-in-wall/",
+   "count": 1750
+  },
+  {
+   "id": 134366,
+   "type": "character",
+   "name": "yuuka hayase",
+   "slug": "yuuka-hayase",
+   "url": "/character/yuuka-hayase/",
+   "count": 1040
+  },
+  {
+   "id": 27998,
+   "type": "group",
+   "name": "clochette",
+   "slug": "clochette",
+   "url": "/group/clochette/",
+   "count": 78,
+   "links": []
+  },
+  {
+   "id": 69621,
+   "type": "artist",
+   "name": "sakura yuki",
+   "slug": "sakura-yuki",
+   "url": "/artist/sakura-yuki/",
+   "count": 72,
+   "links": []
+  }
+ ],
+ "num_pages": 19,
+ "num_favorites": 3897,
+ "pages": [
+  {
+   "number": 1,
+   "path": "galleries/2850999/1.jpg",
+   "width": 1280,
+   "height": 1808,
+   "thumbnail": "galleries/2850999/1t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 282
+  },
+  {
+   "number": 2,
+   "path": "galleries/2850999/2.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/2t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 3,
+   "path": "galleries/2850999/3.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/3t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 4,
+   "path": "galleries/2850999/4.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/4t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 5,
+   "path": "galleries/2850999/5.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/5t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 6,
+   "path": "galleries/2850999/6.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/6t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 7,
+   "path": "galleries/2850999/7.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/7t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 8,
+   "path": "galleries/2850999/8.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/8t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 9,
+   "path": "galleries/2850999/9.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/9t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 10,
+   "path": "galleries/2850999/10.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/10t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 11,
+   "path": "galleries/2850999/11.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/11t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 12,
+   "path": "galleries/2850999/12.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/12t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 13,
+   "path": "galleries/2850999/13.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/13t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 14,
+   "path": "galleries/2850999/14.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/14t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 15,
+   "path": "galleries/2850999/15.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/15t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 16,
+   "path": "galleries/2850999/16.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/16t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 17,
+   "path": "galleries/2850999/17.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/17t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 18,
+   "path": "galleries/2850999/18.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/18t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  },
+  {
+   "number": 19,
+   "path": "galleries/2850999/19.jpg",
+   "width": 1280,
+   "height": 1944,
+   "thumbnail": "galleries/2850999/19t.jpg",
+   "thumbnail_width": 200,
+   "thumbnail_height": 304
+  }
+ ]
+}

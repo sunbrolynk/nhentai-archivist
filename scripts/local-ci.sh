@@ -68,7 +68,60 @@ not_wired() {
 
 # ----------------------------------------------------------------- python ----
 if [[ -f pyproject.toml ]]; then
-    not_wired pyproject.toml python
+    if ! command -v python3.12 >/dev/null 2>&1; then
+        echo "local-ci: pyproject.toml exists but python3.12 is not installed, failing" >&2
+        exit 1
+    fi
+    section "python: venv from the hash-pinned locks"
+    # --clear: a package dropped from a lock must not linger and keep an import working.
+    python3.12 -m venv --clear .venv
+    # The lock list comes from the lock sync check, so the two never disagree.
+    lock_list="$(python3.12 scripts/check-lock-sync.py --list)"
+    mapfile -t locks <<< "$lock_list"
+    install_args=()
+    for lock in "${locks[@]}"; do install_args+=(-r "$lock"); done
+    .venv/bin/python -m pip install -q --disable-pip-version-check --require-hashes \
+        --no-deps --only-binary :all: "${install_args[@]}"
+    export PATH="$repo_root/.venv/bin:$PATH"
+
+    section "python: lock sync"
+    python scripts/check-lock-sync.py
+
+    section "python: ruff"
+    ruff check app tests scripts
+
+    section "python: mypy"
+    mypy
+
+    section "python: bandit (high severity, any confidence)"
+    bandit -q -c pyproject.toml -r app migrations --severity-level high --confidence-level all
+    section "python: bandit (medium severity, medium confidence)"
+    bandit -q -c pyproject.toml -r app migrations --severity-level medium --confidence-level medium
+
+    section "python: pip-audit (advisories new against $NHA_BASE)"
+    bash scripts/audit-new-advisories.sh "${locks[@]}"
+
+    if [[ ! -f alembic.ini ]]; then
+        echo "local-ci: pyproject.toml exists but there is no alembic.ini, so the migration checks are not wired, failing" >&2
+        exit 1
+    fi
+    section "python: alembic single head"
+    heads="$(alembic heads)"
+    echo "$heads"
+    head_count=0
+    while read -r line; do
+        if [[ "$line" == *"(head)"* ]]; then
+            head_count=$((head_count + 1))
+        fi
+    done <<< "$heads"
+    if [[ "$head_count" -ne 1 ]]; then
+        echo "local-ci: alembic has $head_count heads, expected exactly 1, failing" >&2
+        exit 1
+    fi
+
+    section "python: pytest (not network)"
+    # tests/scripts runs under unittest below; collecting it here would run it twice.
+    pytest -m "not network" -q --ignore=tests/scripts
 else
     not_applicable python "no pyproject.toml yet"
 fi
