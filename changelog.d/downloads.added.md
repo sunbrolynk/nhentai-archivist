@@ -1,2 +1,0 @@
-- **Downloads and the cbz library.** `python -m app.cli download` with `--ids`, `--downloadme` or `--tags` downloads each gallery's pages and builds the same `{id} {title}.cbz` with `ComicInfo.xml` the Rust version made, in the same `LIBRARY_SPLIT` folders, so new files sit next to an existing library.
-- **A gallery already in the library is never downloaded twice.** Any `{id} *.cbz` in its folder counts, even if the title on nhentai or the naming rules have changed since.

@@ -1,1 +1,0 @@
-- **The nhentai API key is only ever sent to the nhentai API**, never to the image servers.
