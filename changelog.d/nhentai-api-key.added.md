@@ -1,1 +1,0 @@
-- **nhentai API key support.** Set `NHENTAI_API_KEY` to use your own key and the higher limits that come with it. If nhentai asks for a key or refuses one, the run stops with a message saying so, and a request blocked by nhentai's protection is reported as a block, not as a key problem.
