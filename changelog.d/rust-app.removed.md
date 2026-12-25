@@ -1,2 +1,2 @@
-- **The Rust app, the old Dockerfile and docker-compose file.** They are kept under the `rust-reference` tag. Image downloads, the cbz library and Docker come back in the next releases.
+- **The Rust app, the old Dockerfile and docker-compose file.** They are kept under the `rust-reference` tag. Docker comes back in a later release.
 - **The `USER_AGENT`, `COOKIE`, `CF_CLEARANCE` and `CSRFTOKEN` settings.** The new API does not need them; old config files that still set them keep working and get a one-line notice.

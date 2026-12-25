@@ -6,6 +6,7 @@ LIBRARY_PATH, required in Rust, defaults to ./hentai/.
 
 # Standard library
 import logging
+import math
 import os
 import tomllib
 from collections.abc import Callable, Mapping
@@ -15,6 +16,7 @@ from typing import Any, Literal
 
 # Internal
 from app.core.text import encodes_as_utf8
+from app.core.validation import is_int_in
 
 log = logging.getLogger(__name__)
 
@@ -23,6 +25,7 @@ TitleType = Literal["English", "Japanese", "Pretty"]
 TITLE_TYPES: tuple[TitleType, ...] = ("English", "Japanese", "Pretty")
 # Keys the Rust version used to get past Cloudflare; the v2 API needs none of them.
 IGNORED_KEYS = ("USER_AGENT", "COOKIE", "CF_CLEARANCE", "CSRFTOKEN")
+MAX_WORKERS = 16
 
 
 class ConfigError(Exception):
@@ -78,9 +81,15 @@ def _as_bool(key: str, value: object) -> bool:
 
 
 def _as_count(key: str, value: object) -> int:
-    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+    if is_int_in(value, 0, math.inf):
         return value
     raise ConfigError(f"{key} must be a whole number of 0 or more")
+
+
+def _as_workers(key: str, value: object) -> int:
+    if is_int_in(value, 1, MAX_WORKERS):
+        return value
+    raise ConfigError(f"{key} must be a whole number from 1 to {MAX_WORKERS}")
 
 
 def _as_path(key: str, value: object) -> Path:
@@ -126,7 +135,7 @@ _PARSERS: dict[str, Callable[[str, object], Any]] = {
     "CLEANUP_TEMPORARY_FILES": _as_bool,
     "DEBUG": _as_bool,
     "DONTDOWNLOADME_FILEPATH": _as_path,
-    "DOWNLOAD_WORKERS": _as_count,
+    "DOWNLOAD_WORKERS": _as_workers,
     "DOWNLOADME_FILEPATH": _as_path,
     "FILENAME_TITLE_TYPE": _as_title_type,
     "LIBRARY_PATH": _as_path,

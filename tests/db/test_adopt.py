@@ -294,3 +294,33 @@ def test_migrations_refuse_to_run_outside_the_app(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError, match="python -m app.cli"):
         command.upgrade(config, "head")
     assert not (tmp_path / "db.sqlite").exists()
+
+
+def test_a_refused_database_is_logged_with_its_path(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    path = tmp_path / "db.sqlite"
+    path.write_bytes(b"not a database, just some bytes\n" * 200)
+    with pytest.raises(DatabaseError):
+        prepare(path)
+    [record] = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert record.getMessage().startswith(
+        f"database prepare failed path={path} error_type=DatabaseError error={path} could not"
+    )
+
+
+def test_a_failed_migration_is_logged_with_its_path_and_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def broken_upgrade(config: Config, revision: str) -> None:
+        raise RuntimeError("migration broke")
+
+    monkeypatch.setattr("app.db.adopt.command.upgrade", broken_upgrade)
+    path = build_rust_db(tmp_path / "db.sqlite")
+    with pytest.raises(DatabaseError, match="could not be prepared: migration broke"):
+        prepare(path)
+    [record] = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert record.getMessage() == (
+        f"database prepare failed path={path} state=rust error_type=RuntimeError "
+        "error=migration broke"
+    )
